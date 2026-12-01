@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AleMerc Gastos</title>
+<meta name="theme-color" content="#d3141c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gastos">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#667085;--bd:#e3e6ec;--pri:#d3141c;--pritx:#fff;--ok:#1f9d63;--warn:#c98a00;--danger:#d64545}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14171d;--card:#1d222b;--tx:#e8ebf1;--mut:#98a1b3;--bd:#2c3340;--pri:#ff4b53;--pritx:#10141c;--ok:#3fc28a;--warn:#f0b429;--danger:#ff7373}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}h1{font-size:22px;margin:0}h1 span{color:var(--pri)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:20px}.stat span{color:var(--mut);font-size:12px}
+button,select,input,textarea{font:inherit;color:inherit}
+.tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}.tab{padding:8px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);cursor:pointer}.tab.on{background:var(--pri);color:var(--pritx);border-color:var(--pri)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar input,.bar select{padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--card)}.bar input{flex:1;min-width:150px}
+.btn{padding:8px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);cursor:pointer;text-decoration:none;color:var(--tx);display:inline-block}.btn.p{background:var(--pri);color:var(--pritx);border-color:var(--pri)}.btn.d{color:var(--danger)}.btn:disabled{opacity:.5}
+.order{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin-bottom:8px;display:grid;gap:4px}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.top b{font-size:16px}.meta{color:var(--mut);font-size:13px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap;color:var(--pri)}.badge.w{color:var(--warn)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.acts .btn{padding:4px 10px;font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:30px}
+dialog{border:1px solid var(--bd);border-radius:14px;background:var(--card);color:var(--tx);width:min(520px,94vw);max-height:92vh;padding:16px}dialog::backdrop{background:rgba(0,0,0,.45)}
+label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+dialog input,dialog select,dialog textarea,.login input{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);margin-top:3px}
+dialog h4{margin:14px 0 0;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}.tot{font-weight:700;text-align:right;margin-top:8px}
+.cmd table,.sum table{width:100%;border-collapse:collapse;margin:6px 0}.cmd td,.sum td,.sum th{padding:5px 6px;border-bottom:1px solid var(--bd);vertical-align:top;text-align:left}.cmd td:first-child{color:var(--mut);width:38%}
+.sum td.n,.sum th.n{text-align:right;white-space:nowrap}.sum th{color:var(--mut);font-weight:600;font-size:13px}
+#msg{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-bottom:12px;color:var(--mut);font-size:13px}
+.st{font-size:13px;margin-top:4px;color:var(--mut)}.st.ok{color:var(--ok)}.st.warn{color:var(--warn)}
+.login{max-width:340px;margin:12vh auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px}
+.login h2{margin:0 0 6px}.login .btn{width:100%;margin-top:12px;padding:10px}
+[hidden]{display:none!important}a{color:var(--pri)}
+</style></head><body>
+
+<div id="loginv" class="login" hidden>
+  <h2>🧾 AleMerc <span style="color:var(--pri)">Gastos</span></h2>
+  <div class="meta">Escribe la contraseña del equipo.</div>
+  <input id="pw" type="password" autocomplete="current-password" placeholder="Contraseña">
+  <div class="st" id="lerr"></div>
+  <button class="btn p" id="lgo">Entrar</button>
+</div>
+
+<div class="wrap" id="app" hidden>
+<div class="head"><h1>🧾 AleMerc <span>Gastos</span></h1><button class="btn" id="out">Salir</button></div>
+<div id="msg" hidden></div>
+<div class="stats">
+<div class="stat"><b id="s1">0</b><span>Facturas del periodo</span></div><div class="stat"><b id="s2">0 €</b><span>Total pagado</span></div>
+<div class="stat"><b id="s3">0 €</b><span>Base imponible</span></div><div class="stat"><b id="s4">0 €</b><span>IVA soportado</span></div></div>
+<div class="tabs"><button class="tab on" data-v="list">Gastos</button><button class="tab" data-v="cli">Proveedores</button><button class="tab" data-v="res">Resumen</button></div>
+
+<section id="list"><div class="bar"><input id="q" type="search" placeholder="Buscar proveedor o concepto…">
+<select id="ft"></select><select id="fc"></select><button class="btn p" id="new">+ Nuevo gasto</button></div><div id="queue"></div><div id="items"></div></section>
+<section id="cli" hidden><div class="bar"><input id="cq" type="search" placeholder="Buscar proveedor…"></div><div id="cliitems"></div></section>
+<section id="res" hidden class="sum"><div class="bar"><select id="ry"></select></div><div id="resb"></div></section>
+</div>
+
+<dialog id="pickd"><h3 style="margin:0 0 10px">Nuevo gasto</h3><div style="display:grid;gap:8px">
+<button class="btn p" id="pcam" style="padding:14px">📷 Sacar una foto</button>
+<button class="btn" id="ppho" style="padding:14px">🖼️ Subir una foto</button>
+<button class="btn" id="ppdf" style="padding:14px">📄 Subir un PDF</button></div>
+<input id="fcam" type="file" accept="image/*" capture="environment" hidden><input id="fpho" type="file" accept="image/*" multiple hidden><input id="fpdf" type="file" accept="application/pdf" multiple hidden>
+<div class="end"><button class="btn" id="pcancel">Cancelar</button></div></dialog>
+
+<dialog id="dlg"><form method="dialog" id="frm"><h3 style="margin:0">Editar gasto</h3>
+<div class="row"><label>Fecha<input id="gd" type="date" required></label><label>Nº de factura<input id="gn"></label></div>
+<label>Proveedor (dónde)<input id="gp" list="cl" autocomplete="off" required></label><datalist id="cl"></datalist>
+<label>Qué compramos<textarea id="gc" rows="2"></textarea></label>
+<label>Categoría<select id="gk"></select></label>
+<div class="row"><label>Total pagado con IVA (€)<input id="gt" type="number" min="0" step="0.01" required></label>
+<label>Tipo de IVA<select id="gi"><option value="21">21% general</option><option value="10">10% reducido</option><option value="4">4% superreducido</option><option value="0">0% exento</option></select></label></div>
+<div class="tot" id="tot"></div>
+<label>Notas<textarea id="gx" rows="2"></textarea></label>
+<div class="st" id="gerr"></div>
+<div class="end"><button type="button" class="btn" id="cancel">Cancelar</button><button class="btn p" type="submit" id="gsave">Guardar</button></div></form></dialog>
+
+<dialog id="cmd" class="cmd"><div id="cmdb"></div><div class="end"><button class="btn" id="cclose">Cerrar</button></div></dialog>
+<dialog id="ask"><div id="askt" style="margin-bottom:6px"></div><div class="end"><button class="btn" id="askn">Cancelar</button><button class="btn p" id="asky">Aceptar</button></div></dialog>
+
+<script>
+const API="https://script.google.com/macros/s/AKfycbyK_m6fOF3fHTgFNaIqFBJLjsaxcSkiELwNLKpxAfRpxutH1V_dZ9zH6yBOCK7xk38_3g/exec";
+const $=s=>document.querySelector(s);
+let CATS=["Material","Servicios","Suministros","Herramientas","Transporte","Software / Suscripciones","Alquiler","Marketing","Otros"];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=>(+n||0).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const r2=n=>Math.round((+n||0)*100+1e-9)/100;
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fdate=s=>s?new Date(s+"T00:00").toLocaleDateString("es-ES",{weekday:"short",day:"numeric",month:"short",year:"numeric"}):"";
+const base=g=>r2((+g.total||0)/(1+(+g.iva||0)/100)), cuota=g=>r2((+g.total||0)-base(g));
+const checkOf=g=>[g.fecha,String(g.proveedor||"").toLowerCase(),r2(g.total).toFixed(2)].join("|");
+const tabKey=t=>{const m=/^(\d)T (\d{4})$/.exec(t||"");return m?m[2]+"-"+m[1]:"0"};
+let rows=[],pw=localStorage.getItem("gpw")||"",editRow=null;
+
+// ---------- API ----------
+async function api(action,data){
+  const r=await fetch(API,{method:"POST",body:JSON.stringify(Object.assign({action:action,password:pw},data||{}))});
+  const j=await r.json();
+  if(j&&j.auth){showLogin("Contraseña incorrecta");throw new Error("auth")}
+  if(!j.ok)throw new Error(j.error||"Error");return j}
+function showLogin(err){$("#app").hidden=true;$("#loginv").hidden=false;$("#lerr").textContent=err||"";$("#lerr").className="st "+(err?"warn":"")}
+$("#lgo").onclick=async()=>{pw=$("#pw").value;if(!pw)return;$("#lerr").textContent="Comprobando…";$("#lerr").className="st";
+  try{await api("login");localStorage.setItem("gpw",pw);$("#loginv").hidden=true;$("#app").hidden=false;await load()}
+  catch(e){if(e.message!=="auth")$("#lerr").textContent="No se pudo conectar: "+e.message}};
+$("#pw").onkeydown=e=>{if(e.key==="Enter")$("#lgo").click()};
+$("#out").onclick=()=>{localStorage.removeItem("gpw");pw="";$("#pw").value="";showLogin("")};
+function msg(t){const m=$("#msg");m.hidden=!t;m.textContent=t||""}
+async function load(){msg("Cargando gastos…");
+  try{const j=await api("list");rows=j.rows||[];if(j.cats)CATS=Array.from(new Set(j.cats.concat(CATS)));msg("");fill();render()}
+  catch(e){if(e.message!=="auth")msg("No se pudo cargar: "+e.message)}}
+
+// ---------- pantalla ----------
+let ftInit=false;
+function fill(){
+  const ts=[...new Set(rows.map(r=>r.tab))].sort((a,b)=>tabKey(b).localeCompare(tabKey(a)));
+  let cur=$("#ft").value;if(!ftInit&&ts.length){cur=ts[0];ftInit=true}
+  $("#ft").innerHTML='<option value="">Todos los trimestres</option>'+ts.map(t=>`<option${t===cur?" selected":""}>${esc(t)}</option>`).join("");
+  const cc=$("#fc").value;$("#fc").innerHTML='<option value="">Todas las categorías</option>'+CATS.map(c=>`<option${c===cc?" selected":""}>${esc(c)}</option>`).join("");
+  $("#gk").innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join("");
+  const ys=[...new Set(rows.map(r=>(r.fecha||"").slice(0,4)).filter(Boolean))].sort().reverse();if(!ys.length)ys.push(String(new Date().getFullYear()));
+  const cy=$("#ry").value||ys[0];$("#ry").innerHTML=ys.map(y=>`<option${y===cy?" selected":""}>${y}</option>`).join("");
+  $("#cl").innerHTML=[...new Set(rows.map(r=>r.proveedor))].map(p=>`<option value="${esc(p)}">`).join("");
+}
+const filt=()=>{const q=$("#q").value.toLowerCase(),t=$("#ft").value,c=$("#fc").value;
+  return rows.filter(g=>(!t||g.tab===t)&&(!c||g.categoria===c)&&(!q||((g.proveedor||"")+" "+(g.concepto||"")).toLowerCase().includes(q))).sort((a,b)=>(b.fecha||"").localeCompare(a.fecha||""))};
+const isRev=g=>String(g.notas||"").startsWith("⚠");
+function card(g){return `<div class="order"><div class="top"><div><b>${esc(g.proveedor)}</b><div>${esc(g.concepto)}</div></div><span class="badge${isRev(g)?" w":""}">${isRev(g)?"⚠ Revisar":esc(g.categoria)}</span></div>
+<div class="meta">📅 ${fdate(g.fecha)} · ${esc(g.tab)}${g.numero?" · Nº "+esc(g.numero):""} · 💶 ${eur(g.total)} · Base ${eur(base(g))} · IVA ${eur(cuota(g))}</div>
+<div class="acts"><button class="btn" data-a="det" data-id="${esc(g.id)}">Ver detalle</button>${/^https:\/\//.test(g.archivo)?`<a class="btn" href="${esc(g.archivo)}" target="_blank" rel="noopener">Ver factura</a>`:""}<button class="btn" data-a="edit" data-id="${esc(g.id)}">Editar</button><button class="btn d" data-a="del" data-id="${esc(g.id)}">Eliminar</button></div></div>`}
+function render(){
+  const r=filt(),sum=k=>r.reduce((s,g)=>s+k(g),0);
+  $("#s1").textContent=r.length;$("#s2").textContent=eur(sum(g=>+g.total||0));$("#s3").textContent=eur(sum(base));$("#s4").textContent=eur(sum(cuota));
+  $("#items").innerHTML=r.length?r.map(card).join(""):'<div class="empty">No hay gastos todavía.</div>';renderCli();renderRes()}
+function renderCli(){const q=($("#cq").value||"").toLowerCase(),m={};
+  rows.forEach(g=>{const k=g.proveedor||"(sin nombre)";m[k]=m[k]||{n:0,t:0,c:{}};m[k].n++;m[k].t+=+g.total||0;m[k].c[g.categoria]=(m[k].c[g.categoria]||0)+1});
+  const l=Object.keys(m).filter(k=>!q||k.toLowerCase().includes(q)).sort((a,b)=>a.localeCompare(b));
+  $("#cliitems").innerHTML=l.length?l.map(k=>{const c=Object.keys(m[k].c).sort((a,b)=>m[k].c[b]-m[k].c[a])[0];
+    return `<div class="order"><div class="top"><div><b>${esc(k)}</b><div class="meta">${m[k].n} facturas · ${eur(m[k].t)}</div></div><span class="badge">${esc(c||"—")}</span></div></div>`}).join(""):'<div class="empty">Aún no hay proveedores.</div>'}
+function renderRes(){const y=$("#ry").value;if(!y)return;
+  const rs=["1T","2T","3T","4T"].map(q=>{const r=rows.filter(g=>g.tab===q+" "+y);return{q:q+" "+y,n:r.length,t:r.reduce((s,g)=>s+(+g.total||0),0),b:r.reduce((s,g)=>s+base(g),0),i:r.reduce((s,g)=>s+cuota(g),0)}});
+  const T=rs.reduce((a,x)=>({n:a.n+x.n,t:a.t+x.t,b:a.b+x.b,i:a.i+x.i}),{n:0,t:0,b:0,i:0});
+  const ya=rows.filter(g=>(g.fecha||"").startsWith(y)),cs={};ya.forEach(g=>{const k=g.categoria||"Otros";cs[k]=cs[k]||{n:0,t:0};cs[k].n++;cs[k].t+=+g.total||0});
+  $("#resb").innerHTML=`<h3 style="margin:8px 0">Por trimestre</h3><table><tr><th>Trimestre</th><th class="n">Nº</th><th class="n">Total con IVA</th><th class="n">Base</th><th class="n">IVA soportado</th></tr>
+  ${rs.map(x=>`<tr><td>${x.q}</td><td class="n">${x.n}</td><td class="n">${eur(x.t)}</td><td class="n">${eur(x.b)}</td><td class="n">${eur(x.i)}</td></tr>`).join("")}
+  <tr><td><b>Total año</b></td><td class="n"><b>${T.n}</b></td><td class="n"><b>${eur(T.t)}</b></td><td class="n"><b>${eur(T.b)}</b></td><td class="n"><b>${eur(T.i)}</b></td></tr></table>
+  <h3 style="margin:16px 0 8px">Por categoría (${esc(y)})</h3><table><tr><th>Categoría</th><th class="n">Nº</th><th class="n">Total con IVA</th></tr>
+  ${Object.keys(cs).length?Object.keys(cs).map(k=>`<tr><td>${esc(k)}</td><td class="n">${cs[k].n}</td><td class="n">${eur(cs[k].t)}</td></tr>`).join(""):'<tr><td colspan="3" class="empty">Sin datos.</td></tr>'}</table>`}
+document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));for(const v of ["list","cli","res"])$("#"+v).hidden=t.dataset.v!==v});
+$("#q").oninput=render;$("#ft").onchange=render;$("#fc").onchange=render;$("#cq").oninput=renderCli;$("#ry").onchange=renderRes;
+
+// ---------- diálogos ----------
+function ask(text){return new Promise(res=>{$("#askt").textContent=text;const d=v=>{$("#ask").close();res(v)};$("#asky").onclick=()=>d(true);$("#askn").onclick=()=>d(false);$("#ask").showModal()})}
+$("#cclose").onclick=()=>$("#cmd").close();
+function showDet(g){$("#cmdb").innerHTML=`<h3 style="margin:0 0 4px">Detalle del gasto</h3><div class="meta">${fdate(g.fecha)} · ${esc(g.tab)}</div>
+<table><tr><td>Proveedor</td><td>${esc(g.proveedor)}</td></tr><tr><td>Qué compramos</td><td>${esc(g.concepto)}</td></tr><tr><td>Categoría</td><td>${esc(g.categoria)}</td></tr><tr><td>Nº factura</td><td>${esc(g.numero)}</td></tr>
+<tr><td>Total pagado</td><td><b>${eur(g.total)}</b></td></tr><tr><td>Tipo de IVA</td><td>${+g.iva||0}%</td></tr><tr><td>Base imponible</td><td>${eur(base(g))}</td></tr><tr><td>IVA</td><td>${eur(cuota(g))}</td></tr></table>
+${g.notas?`<p>${esc(g.notas)}</p>`:""}${/^https:\/\//.test(g.archivo)?`<p><a href="${esc(g.archivo)}" target="_blank" rel="noopener">Abrir factura</a></p>`:""}`;$("#cmd").showModal()}
+function calc(){const g={total:$("#gt").value,iva:$("#gi").value};$("#tot").textContent=`Base ${eur(base(g))} · IVA ${eur(cuota(g))}`}
+$("#gt").oninput=calc;$("#gi").onchange=calc;$("#cancel").onclick=()=>$("#dlg").close();
+function openEdit(g){editRow=g;$("#gd").value=g.fecha;$("#gn").value=g.numero;$("#gp").value=g.proveedor;$("#gc").value=g.concepto;
+  if(!CATS.includes(g.categoria)){CATS.push(g.categoria);fill()}$("#gk").value=g.categoria;$("#gt").value=g.total;$("#gi").value=String([21,10,4,0].includes(+g.iva)?+g.iva:21);
+  $("#gx").value=isRev(g)?"":g.notas;$("#gerr").textContent="";calc();$("#dlg").showModal()}
+$("#frm").onsubmit=async()=>{const g={fecha:$("#gd").value,numero:$("#gn").value.trim(),proveedor:$("#gp").value.trim(),concepto:$("#gc").value.trim(),categoria:$("#gk").value,
+  total:r2($("#gt").value),iva:+$("#gi").value,notas:$("#gx").value.trim(),archivoUrl:editRow.archivo||""};
+  $("#gsave").disabled=true;$("#gerr").textContent="Guardando…";$("#gerr").className="st";
+  try{await api("update",{id:editRow.id,check:checkOf(editRow),g:g});$("#dlg").close();await load()}
+  catch(e){if(e.message!=="auth"){$("#gerr").textContent=e.message;$("#gerr").className="st warn"}}finally{$("#gsave").disabled=false}};
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-a]");if(!b)return;const g=rows.find(x=>x.id===b.dataset.id);if(!g)return;
+  if(b.dataset.a==="det")return showDet(g);if(b.dataset.a==="edit")return openEdit(g);
+  if(b.dataset.a==="del"&&await ask("¿Eliminar el gasto de "+g.proveedor+" ("+eur(g.total)+")? Se borra la fila de la hoja.")){
+    try{await api("delete",{id:g.id,check:checkOf(g)});await load()}catch(x){if(x.message!=="auth")msg("No se pudo eliminar: "+x.message)}}});
+
+// ---------- nuevo gasto: elegir archivo y procesar solo ----------
+$("#new").onclick=()=>$("#pickd").showModal();$("#pcancel").onclick=()=>$("#pickd").close();
+for(const [b,i] of [["#pcam","#fcam"],["#ppho","#fpho"],["#ppdf","#fpdf"]]){$(b).onclick=()=>$(i).click();
+  $(i).onchange=e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;$("#pickd").close();fs.forEach(enqueue)}}
+function shrink(file,max=1600){return new Promise(res=>{if(!file.type.startsWith("image/"))return res(file);
+  const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b||file)},"image/jpeg",.88)};
+  img.onerror=()=>{URL.revokeObjectURL(u);res(file)};img.src=u})}
+const b64=blob=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=ko;r.readAsDataURL(blob)});
+let chain=Promise.resolve();
+function enqueue(f){const el=document.createElement("div");el.className="order";el.innerHTML=`<b>${esc(f.name||"Foto")}</b><div class="st">En cola…</div>`;$("#queue").prepend(el);
+  const st=el.querySelector(".st"),set=(t,c)=>{st.textContent=t;st.className="st "+(c||"")};chain=chain.then(()=>work(f,set,el)).catch(()=>{})}
+async function work(f,set,el){try{
+  set("Subiendo y leyendo la factura…");
+  const isPdf=f.type==="application/pdf"||/\.pdf$/i.test(f.name||"");
+  const blob=isPdf?f:await shrink(f);
+  const name=(f.name&&!/^image\.(jpe?g|png)$/i.test(f.name))?f.name:("factura-"+Date.now()+(isPdf?".pdf":".jpg"));
+  const s=await api("scan",{name:name,mime:isPdf?"application/pdf":(blob.type||"image/jpeg"),data:await b64(blob)});
+  const x=s.fields||{};const g={fecha:x.fecha||today(),numero:x.numero||"",proveedor:x.proveedor||"(sin leer)",concepto:x.concepto||"Revisar factura",
+    categoria:x.categoria||"Otros",total:x.total||0,iva:x.iva||21,notas:s.revisar?"⚠ REVISAR: no se pudo leer todo":"",fileId:s.fileId};
+  if(!(g.total>0)){g.total=0.01}
+  set("Guardando en la hoja…");await api("save",{g:g});await load();
+  set(s.revisar?"Guardada, pero hay que revisarla: pulsa Editar en la lista.":"Guardada: "+g.proveedor+" · "+eur(g.total),s.revisar?"warn":"ok");
+  setTimeout(()=>el.remove(),s.revisar?20000:7000);
+}catch(e){set(e.message==="auth"?"Sesión caducada.":"No se pudo procesar: "+e.message,"warn")}}
+
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+(async()=>{if(!pw)return showLogin("");try{await api("login");$("#app").hidden=false;await load()}catch(e){if(e.message!=="auth"){$("#app").hidden=false;msg("No se pudo conectar: "+e.message)}}})();
+</script></body></html>
